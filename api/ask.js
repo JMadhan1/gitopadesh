@@ -3,6 +3,7 @@ import { BedrockRuntimeClient } from '@aws-sdk/client-bedrock-runtime';
 import { streamText } from '../lib/bedrock.js';
 import { readFileSync } from 'node:fs';
 import { SYSTEM, LANG } from '../lib/prompt.js';
+import { isCrisis, crisisReply } from '../lib/crisis.js';
 import { LIMITS, SECURITY_HEADERS, clientIp, rateLimit, sameOrigin, validate } from '../lib/guard.js';
 
 export const config = { maxDuration: 60 };
@@ -28,14 +29,17 @@ export async function POST(req) {
   const len = +(req.headers.get('content-length') || 0);
   if (len > 40_000) return json(413, 'too_large');
 
-  if (inflight >= MAX_INFLIGHT) return json(503, 'busy', { 'Retry-After': '5' });   // shed load early so the page can switch to its quick guide
-  const limited = await rateLimit(clientIp(req));
-  if (limited) return json(limited.status, limited.code, limited.retryAfter ? { 'Retry-After': String(limited.retryAfter) } : {});
-
   let body;
   try { body = await req.json(); } catch { return json(400, 'bad_request'); }
   const v = validate(body);
   if (v.error) return json(400, v.error);
+
+  // Someone at risk gets the helpline at once: no model, no rate limit, no load shedding in the way.
+  if (isCrisis(v.text)) return new Response(crisisReply(v.lang), { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SECURITY_HEADERS } });
+
+  if (inflight >= MAX_INFLIGHT) return json(503, 'busy', { 'Retry-After': '5' });
+  const limited = await rateLimit(clientIp(req));
+  if (limited) return json(limited.status, limited.code, limited.retryAfter ? { 'Retry-After': String(limited.retryAfter) } : {});
 
   const idx = verseIndex();
   const ctx = v.ids.filter((i) => idx[i]).map((i) => `- ${i}: ${idx[i].m.slice(0, 400)}`).join('\n');

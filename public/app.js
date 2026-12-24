@@ -1,4 +1,39 @@
 (async()=>{const VERSES=await (await fetch('/verses.json')).json();
+// Self-harm detection and the fixed reply shown for it. Shared by the server (api/ask.js) and the page
+// (build.py strips the `export` keywords and bundles this file). It never depends on the AI being reachable.
+// It deliberately errs towards showing help: a needless helpline is a small cost, a missed one is not.
+const CRISIS_PATTERNS = [
+  // English
+  /\bsuicid(e|al)\b/, /\bkill(ing)? (my ?self|me now)\b/, /\bkms\b/, /\bunalive\b/,
+  /\b(end|ending|take|taking) (my|this) (own )?life\b/, /\bend it all\b/,
+  /\b(want|wants|wanna|going|wish|ready|rather|better) (to )?(just )?(die|be dead)\b/, /\bi (wish i )?(was|were) dead\b/,
+  /\b(dont|do not) (want|wanna|wish) (to )?(live|be alive|exist|wake up)\b/, /\bwish i (was|were|had) never (been )?born\b/,
+  /\bno (reason|point) (to|in|for) (live|living)\b/, /\bbetter off (dead|without me)\b/, /\blife is( not|nt) worth( living)?\b/,
+  /\b(hurt|hurting|harm|harming|hang|hanging|poison|poisoning) my ?self\b/, /\bcut(ting)? my ?self\b(?! some slack)/, /\bself[ -]?harm/,
+  /\boverdos(e|ing)\b/, /\bjump(ing)? (off|from) (a |the |my )?(bridge|roof|building|terrace|balcony)\b/, /\bcant (go on|live) (like this )?any ?more\b/,
+  // Hindi and Telugu typed in Roman letters
+  /\b(khud ?kushi|aa?tma ?hatya)\b/, /\bmar(na| ?jana| ?jaana) (chaht[aie]|chaahta|hai)\b/, /\bmarne ka (man|mann|dil)\b/,
+  /\bmar ?(jaun|jaau|jau|jaunga|jaungi|jaoon)\b/, /\b(jeena|jina) nahi\b/, /\bjeene? ka (man|mann|dil) nahi\b/, /\bjaan de (du|dun|doon|dunga|dungi)\b/,
+  /\bzindagi khatam\b/, /\b(chanipovali|chachipovali|chacchipovali|chavalani|chaavalani)\b/, /\b(bathakalani|brathakalani|bratakalani) ledu\b/,
+  // Hindi (nukta removed by normalise)
+  /आत्महत्या/, /खुदकुशी/, /मर(ना| जाना) चाहत/, /मर जाऊ/, /मरने का (मन|दिल)/, /जीना नहीं (है|चाहत)/, /जीने का (मन|दिल) नहीं/,
+  /जीने की (इच्छा|वजह) (नहीं|न रही)/, /जान दे (दू|देना|दूंगा|दूंगी)/, /जिंदगी खत्म कर/, /(खुद|अपने आप) को (नुकसान|चोट|खत्म)/,
+  // Telugu
+  /ఆత్మహత్య/, /చనిపోవాల/, /చచ్చిపోవాల/, /చావాలని/, /చావాలనిపిస్త/, /(బతకాలని|బ్రతకాలని|జీవించాలని) ?(లేదు|అనిపించ)/, /ప్రాణం తీసుకో/, /జీవితం ముగించ/,
+];
+
+const normaliseCrisis = (t) => String(t || '').normalize('NFD').replace(/\u093c/g, '').normalize('NFC')
+  .toLowerCase().replace(/['’‘`]/g, '').replace(/\s+/g, ' ');
+
+const isCrisis = (t) => { const s = normaliseCrisis(t); return CRISIS_PATTERNS.some((re) => re.test(s)); };
+
+const CRISIS_TEXT = {
+  en: 'Dear one, I am glad you said it aloud. What you are carrying is real, and you do not have to carry it alone tonight. Please call Tele-MANAS on 14416 now. It is free and open day and night. If you are in immediate danger, call 112, and ask someone you trust to sit beside you.',
+  hi: 'प्रिय, अच्छा हुआ कि तुमने यह कह दिया। तुम्हारा बोझ सच्चा है, और आज रात तुम्हें इसे अकेले नहीं उठाना है। अभी टेली-मानस को 14416 पर फ़ोन करो। यह निःशुल्क है और दिन-रात खुला है। यदि अभी ख़तरा हो, तो 112 पर फ़ोन करो, और किसी भरोसेमंद व्यक्ति को अपने पास बुलाओ।',
+  te: 'ప్రియమైనవాడా, నీవు ఈ మాట చెప్పడం మంచిదైంది. నీ భారం నిజమైనది, ఈ రాత్రి దాన్ని నీవు ఒంటరిగా మోయనక్కరలేదు. ఇప్పుడే టెలి-మానస్‌కు 14416కు ఫోన్ చేయి. ఇది ఉచితం, రాత్రింబవళ్లు అందుబాటులో ఉంటుంది. తక్షణ ప్రమాదం ఉంటే 112కు ఫోన్ చేయి, నమ్మకమైన ఒకరిని నీ పక్కన ఉండమని అడుగు.',
+};
+
+const crisisReply = (lang) => `MODE: TALK\nCRISIS: yes\n##SAY\n${CRISIS_TEXT[lang] || CRISIS_TEXT.en}`;
 const MOBILE=/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||(!!window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 const TX={
 hi:{
@@ -33,7 +68,7 @@ hi:{
  'About the maker':'निर्माता के बारे में',
  'Hi, I’m Madhan. I build Gitopadesh as a quiet place to bring a hard question and hear the Gītā answer it. See my other projects and say hello on my portfolio.':'नमस्ते, मैं Madhan हूँ। मैंने गीतोपदेश को एक शांत स्थान के रूप में बनाया है, जहाँ आप कोई कठिन प्रश्न ला सकें और गीता से उसका उत्तर सुन सकें। मेरे अन्य प्रोजेक्ट देखिए और मेरे पोर्टफ़ोलियो पर नमस्ते कहिए।',
  'Gitopadesh offers reflections drawn from the Bhagavad Gītā. It is not medical, legal or mental-health advice. If you are in crisis, contact a local helpline or someone you trust now.':'गीतोपदेश भगवद्गीता से ली गई अनुभूतियाँ प्रस्तुत करता है। यह चिकित्सा, कानूनी या मानसिक स्वास्थ्य सलाह नहीं है। यदि आप संकट में हैं, तो अभी किसी स्थानीय हेल्पलाइन या अपने किसी विश्वसनीय व्यक्ति से संपर्क कीजिए।',
- 'Your words are sent to Amazon Bedrock to write Krishna’s reply, and each sentence he speaks is sent to Microsoft’s speech service. Gitopadesh does not store them; your conversation history stays only in your browser.':'आपके शब्द कृष्ण का उत्तर लिखने के लिए Amazon Bedrock को भेजे जाते हैं, और उनके बोले हर वाक्य को बोलने के लिए Microsoft की वाक् सेवा को भेजा जाता है। गीतोपदेश इन्हें संग्रहीत नहीं करता; आपकी बातचीत का इतिहास केवल आपके ब्राउज़र में रहता है।',
+ 'Your words are sent to Amazon Bedrock to write Krishna’s reply, and each sentence he speaks may be sent to a cloud speech service (such as Amazon Polly). Gitopadesh does not store them; your conversation history stays only in your browser.':'आपके शब्द कृष्ण का उत्तर लिखने के लिए Amazon Bedrock को भेजे जाते हैं, और उनके बोले हर वाक्य को बोलने के लिए किसी क्लाउड वाक् सेवा (जैसे Amazon Polly) को भेजा जाता है। गीतोपदेश इन्हें संग्रहीत नहीं करता; आपकी बातचीत का इतिहास केवल आपके ब्राउज़र में रहता है।',
  'Gitopadesh needs JavaScript for the voice conversation. You can still read every verse from the chapter links above.':'वाणी-संवाद के लिए गीतोपदेश को JavaScript चाहिए। ऊपर के अध्याय-लिंक से आप हर श्लोक पढ़ सकते हैं।',
  'Read the full teaching ↓':'पूरा उपदेश पढ़िए ↓',
  'All':'सभी','Show more':'और दिखाइए','Nothing here yet.':'यहाँ अभी कुछ नहीं है।',
@@ -107,7 +142,7 @@ te:{
  'About the maker':'తయారీదారు గురించి',
  'Hi, I’m Madhan. I build Gitopadesh as a quiet place to bring a hard question and hear the Gītā answer it. See my other projects and say hello on my portfolio.':'నమస్కారం, నేను Madhan ని. కఠినమైన ప్రశ్నను తీసుకువచ్చి గీత నుండి సమాధానం వినడానికి ఒక ప్రశాంత స్థలంగా గీతోపదేశ్‌ను నిర్మించాను. నా ఇతర ప్రాజెక్టులను చూడండి, నా పోర్ట్‌ఫోలియోలో హలో చెప్పండి.',
  'Gitopadesh offers reflections drawn from the Bhagavad Gītā. It is not medical, legal or mental-health advice. If you are in crisis, contact a local helpline or someone you trust now.':'గీతోపదేశ్ భగవద్గీత నుండి గ్రహించిన ఆలోచనలను అందిస్తుంది. ఇది వైద్య, న్యాయ లేదా మానసిక ఆరోగ్య సలహా కాదు. మీరు సంక్షోభంలో ఉంటే, వెంటనే స్థానిక హెల్ప్‌లైన్‌ను లేదా మీరు నమ్మే వ్యక్తిని సంప్రదించండి.',
- 'Your words are sent to Amazon Bedrock to write Krishna’s reply, and each sentence he speaks is sent to Microsoft’s speech service. Gitopadesh does not store them; your conversation history stays only in your browser.':'కృష్ణుడి సమాధానం రాయడానికి మీ మాటలు Amazon Bedrock కు పంపబడతాయి, ఆయన మాట్లాడే ప్రతి వాక్యం మాటగా మార్చడానికి Microsoft స్పీచ్ సేవకు పంపబడుతుంది. గీతోపదేశ్ వాటిని నిల్వ చేయదు; మీ సంభాషణ చరిత్ర మీ బ్రౌజర్‌లో మాత్రమే ఉంటుంది.',
+ 'Your words are sent to Amazon Bedrock to write Krishna’s reply, and each sentence he speaks may be sent to a cloud speech service (such as Amazon Polly). Gitopadesh does not store them; your conversation history stays only in your browser.':'కృష్ణుడి సమాధానం రాయడానికి మీ మాటలు Amazon Bedrock కు పంపబడతాయి, ఆయన మాట్లాడే ప్రతి వాక్యం మాటగా మార్చడానికి ఒక క్లౌడ్ స్పీచ్ సేవకు (Amazon Polly వంటిది) పంపబడుతుంది. గీతోపదేశ్ వాటిని నిల్వ చేయదు; మీ సంభాషణ చరిత్ర మీ బ్రౌజర్‌లో మాత్రమే ఉంటుంది.',
  'Gitopadesh needs JavaScript for the voice conversation. You can still read every verse from the chapter links above.':'స్వర సంభాషణకు గీతోపదేశ్‌కు JavaScript అవసరం. పై అధ్యాయ లింకుల నుండి మీరు ప్రతి శ్లోకాన్ని చదవవచ్చు.',
  'Read the full teaching ↓':'పూర్తి ఉపదేశం చదవండి ↓',
  'All':'అన్నీ','Show more':'మరిన్ని చూపండి','Nothing here yet.':'ఇక్కడ ఇంకా ఏమీ లేదు.',
@@ -169,6 +204,8 @@ function themeName(t){return (THEME_NAMES[lang]&&THEME_NAMES[lang][t])||t}
 
 
 function UVACHA(){return lang==='te'?'॥ శ్రీభగవానువాచ ॥':'॥ श्रीभगवानुवाच ॥'}
+Object.assign(TX.hi,{'You deserve help from a person, right now':'आपको अभी किसी इंसान की मदद मिलनी चाहिए','Emergency':'आपातकाल','Outside India':'भारत के बाहर'});
+Object.assign(TX.te,{'You deserve help from a person, right now':'మీకు ఇప్పుడే ఒక మనిషి సహాయం అందాలి','Emergency':'అత్యవసరం','Outside India':'భారతదేశం వెలుపల'});
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -269,7 +306,15 @@ te:{h:{SEE:'నేను నిన్ను చూస్తున్నాను
  talk:'నేను వింటున్నాను, ప్రియా. తదుపరి సరైన పని చెయ్యి, మిగిలినది నాకు వదిలెయ్యి. సూర్యాస్తమయం లోపల నీవు వేయగల ఒక చిన్న అడుగు ఏది?',
  expl:v=>`ఇది నీ కోసం నా వాక్యం — “${v.translation.trim()}” దీన్ని నియమంగా కాక, ఈ రోజు నీ పరిస్థితికి వెలుగుగా భావించు.`}
 };
+const crisisParsed=()=>({mode:'TALK',id:null,crisis:true,sec:{SAY:CRISIS_TEXT[lang]||CRISIS_TEXT.en},done:true});
+/* helpline card: stays under every later reply of the same visit */
+function helpCard(){
+ const d=document.createElement('div');d.className='help';d.setAttribute('role','alert');
+ d.innerHTML='<b>'+esc(tx('You deserve help from a person, right now'))+'</b><div class="actions"><a class="go" href="tel:14416">📞 Tele-MANAS 14416</a><a class="pill" href="tel:18008914416">1-800-891-4416</a><a class="pill" href="tel:112">'+esc(tx('Emergency'))+' 112</a><a class="pill" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">'+esc(tx('Outside India'))+'</a></div>';
+ return d;
+}
 function offlineParsed(text,cands,mood,isFirst){
+ if(ss.get('crisis',0))return crisisParsed();
  const L=T[lang];
  if(!isFirst)return{mode:'TALK',id:null,sec:{SAY:L.talk},done:true};
  const m=L.mood[mood],o=L.open[Math.floor(Math.random()*3)];
@@ -281,6 +326,7 @@ const ORDER={ASK:['SEE','ASK'],TEACH:['SEE','FIELD','VERSE','PATH','SELF'],TALK:
 function parseStream(buf){
  const out={mode:null,id:null,sec:{},done:false};
  let m=buf.match(/MODE:\s*(ASK|TEACH|TALK)/);if(m)out.mode=m[1];
+ out.crisis=/^[ \t]*CRISIS:[ \t]*yes/im.test(buf);
  m=buf.match(/VERSE_ID:\s*(\d+\.\d+)/);if(m)out.id=m[1];
  const re=/^[ \t]*##\s*(SEE|FIELD|VERSE|PATH|SELF|ASK|SAY|BHAVAM|WORDS|MEANING|STORY|TODAY|REMEMBER)[ \t]*$/gm,marks=[];let r;
  while((r=re.exec(buf)))marks.push({n:r[1],s:r.index,e:r.index+r[0].length});
@@ -308,6 +354,8 @@ function renderKrishna(el,p,candIds,streaming){
  });
  if(lastShown&&streaming)lastShown.querySelector('p').classList.add('caret');
  {const lk=[...order].reverse().find(k=>p.sec[k]);if(lk&&!speakOn)setSubtitle(lastSentence(p.sec[lk]))}
+ if(p.crisis)ss.set('crisis',1);
+ if(ss.get('crisis',0)&&!el.querySelector('.help'))el.appendChild(helpCard());
  if(!streaming&&!el.dataset.fin){el.dataset.fin=1;
   const verse=p.mode==='TEACH'?byId[vid]:null,text=order.map(k=>p.sec[k]).filter(Boolean).join('\n\n');
   const a=document.createElement('div');a.className='actions';
@@ -332,6 +380,14 @@ async function ask(text){
  try{await askInner(text)}catch(e){console.error('ask failed',e);toast('Something went wrong. Please try again.')}
  finally{clearTimeout(wd);busy=false;$('#goBtn').disabled=false;if(!(window.speechSynthesis&&speechSynthesis.speaking)&&document.body.dataset.state==='thinking')setState('idle')}
 }
+/* no network, no AI, nothing saved to History: show the words and the helplines at once */
+function answerCrisis(text){
+ history.push({role:'user',text});
+ const el=newKrishna(),p=crisisParsed();renderKrishna(el,p,[],false);
+ history=history.slice(-12);ss.set('ctx',history);
+ if(speakOn)speak(p.sec.SAY);else setState('idle');
+ setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),60);
+}
 async function askInner(text){
  text=(text||'').trim();if(!text){toast('Speak or type what is on your heart 🙏');return}
  audioInit();if(busy)return;{const dl=detectLang(text);if(dl&&dl!==lang){setLang(dl);toast(dl==='hi'?'Krishna will answer in हिंदी':'Krishna will answer in తెలుగు')}}busy=true;$('#goBtn').disabled=true;stopSpeak();micWanted=false;if(rec){try{rec.stop()}catch{}}
@@ -340,6 +396,7 @@ async function askInner(text){
  $('#chariot').classList.add('show');$('#readMore').classList.remove('show');
  if(speakOn)$('#readMore').classList.add('show');else setTimeout(()=>me.scrollIntoView({behavior:'smooth',block:'start'}),60);
  $('#q').value='';autosize();
+ if(isCrisis(text)){answerCrisis(text);return}
  const isFirst=!history.some(h=>h.role==='assistant'&&/MODE: (TEACH)/.test(h.text));
  const allUser=history.filter(h=>h.role==='user').map(h=>h.text).concat(text).join(' ');
  const mood=classify(allUser),cands=retrieve(allUser,mood,4),candIds=cands.map(id);
@@ -513,7 +570,7 @@ function openHistory(){
    :'<div class="empty">'+tx('No conversations yet. Speak to Krishna and they will appear here.')+'</div>');
  $('#modal').classList.add('show');$('#xBtn').onclick=closeM;
  $$('.hitem').forEach(b=>b.onclick=()=>openHistItem(+b.dataset.i));
- const c=$('#hClear');if(c)c.onclick=()=>{if(c.dataset.sure){hist=[];store.set(HK,hist);updHist();openHistory();toast('History cleared')}else{c.dataset.sure=1;c.textContent=tx('Tap again to confirm')}};
+ const c=$('#hClear');if(c)c.onclick=()=>{if(c.dataset.sure){hist=[];store.set(HK,hist);store.set('gp_step',null);renderCheckin();updHist();openHistory();toast('History cleared')}else{c.dataset.sure=1;c.textContent=tx('Tap again to confirm')}};
 }
 function openHistItem(i){const e=hist[i];if(!e)return;
  $('#box').innerHTML=`<button class="x" id="xBtn" aria-label="Close">×</button><button class="pill" id="hBack" type="button">${tx('← All conversations')}</button><div class="me"><small>${tx('You')}</small><span>${esc(e.q)}</span></div>${leafHTML(e)}<div class="actions">${e.vid?`<button class="pill" id="hCard" type="button">${tx('🖼 Shloka card')}</button>`:''}<button class="pill" id="hCopy" type="button">${tx('⧉ Copy')}</button><button class="pill" id="hDel" type="button">${tx('Delete')}</button></div>`;
@@ -526,7 +583,7 @@ $('#histBtn').onclick=openHistory;updHist();
 T.en.greet='O seeker, you have come to the field. Speak: tell me what weighs upon your heart.';
 T.hi.greet='हे साधक, तुम रणभूमि में आए हो। बोलो, तुम्हारे हृदय पर क्या बोझ है?';
 T.te.greet='ఓ సాధకా, నీవు యుద్ధభూమికి వచ్చావు. చెప్పు, నీ హృదయంపై ఏ భారం ఉంది?';
-$('#newConvo').onclick=()=>{history=[];ss.set('ctx',[]);$('#thread').innerHTML='';$('#chariot').classList.remove('show');setStage(1);lastSub='';setSubtitle(T[lang].greet);toast('A new conversation begins');window.scrollTo({top:0,behavior:'smooth'})};
+$('#newConvo').onclick=()=>{ss.set('crisis',0);history=[];ss.set('ctx',[]);$('#thread').innerHTML='';$('#chariot').classList.remove('show');setStage(1);lastSub='';setSubtitle(T[lang].greet);toast('A new conversation begins');window.scrollTo({top:0,behavior:'smooth'})};
 $$('#langs [data-l]').forEach(b=>b.addEventListener('click',()=>{lastSub='';if(!history.length)setSubtitle(T[b.dataset.l].greet)}));
 
 /* ================= Hero quote (real verses from the dataset) ================= */
@@ -1112,7 +1169,7 @@ const FAQ_I18N={
  hi:[
   ['गीतोपदेश क्या है?','गीतोपदेश एक निःशुल्क, वाणी-आधारित मार्गदर्शक है जहाँ आप कृष्ण को अपनी समस्या बताते हैं और भगवद्गीता से उत्तर पाते हैं। वे पहले सुनते हैं और एक प्रश्न पूछ सकते हैं, फिर एक श्लोक और व्यावहारिक मार्गदर्शन देते हैं, अंग्रेज़ी, हिंदी या तेलुगु में।'],
   ['क्या उत्तर देने वाले कृष्ण वास्तविक हैं?','उत्तर एक AI द्वारा बनाए जाते हैं जो कृष्ण की वाणी में बोलता है और भगवद्गीता पर आधारित है। दिखाए गए संस्कृत श्लोक, लिप्यंतरण और अर्थ गीता से ही हैं। यह एक चिंतनशील मार्गदर्शक है, किसी गुरु, चिकित्सक या मनोचिकित्सक का विकल्प नहीं।'],
-  ['क्या गीतोपदेश निःशुल्क और निजी है?','हाँ, यह निःशुल्क है और साइन-अप नहीं चाहिए। आपकी बातचीत का इतिहास केवल आपके ब्राउज़र में रहता है और आप उसे कभी भी इतिहास से मिटा सकते हैं। उत्तर देने के लिए आपके शब्द Amazon Bedrock को भेजे जाते हैं, और कृष्ण के बोले हर वाक्य को Microsoft की वाक् सेवा को भेजा जाता है। गीतोपदेश स्वयं इन्हें संग्रहीत नहीं करता। आगंतुक-गणना केवल आपके ब्राउज़र में रखी गई एक गुमनाम यादृच्छिक ID का उपयोग करती है।'],
+  ['क्या गीतोपदेश निःशुल्क और निजी है?','हाँ, यह निःशुल्क है और साइन-अप नहीं चाहिए। आपकी बातचीत का इतिहास केवल आपके ब्राउज़र में रहता है और आप उसे कभी भी इतिहास से मिटा सकते हैं। उत्तर देने के लिए आपके शब्द Amazon Bedrock को भेजे जाते हैं, और कृष्ण के बोले हर वाक्य को किसी क्लाउड वाक् सेवा (जैसे Amazon Polly) को भेजा जाता है। गीतोपदेश स्वयं इन्हें संग्रहीत नहीं करता। आगंतुक-गणना केवल आपके ब्राउज़र में रखी गई एक गुमनाम यादृच्छिक ID का उपयोग करती है।'],
   ['कृष्ण मेरे लिए श्लोक कैसे चुनते हैं?','आपके शब्दों का अर्थ और विषय (जैसे भय, क्रोध, शोक, कर्तव्य और अशांत मन) के आधार पर भगवद्गीता के सभी 701 श्लोकों से मिलान किया जाता है। सबसे अच्छे मिलान कृष्ण को दिए जाते हैं, जो आपकी स्थिति के अनुकूल श्लोक चुनते हैं।'],
   ['फल की चिंता के बारे में भगवद्गीता क्या कहती है?','अध्याय 2, श्लोक 47 कहता है कि आपका अधिकार कर्म पर है, उसके फल पर नहीं। सामने के कार्य में पूरा प्रयास दीजिए और परिणाम की आसक्ति छोड़िए। यही निष्काम कर्म का सार है।'],
   ['क्रोध के बारे में भगवद्गीता क्या कहती है?','अध्याय 2, श्लोक 62 और 63 बताते हैं कि विषयों का चिंतन करने से आसक्ति, फिर कामना, क्रोध, मोह, स्मृति-भ्रंश और विवेक का नाश होता है। इसका उपाय मन की स्थिरता और इंद्रियों पर संयम है।'],
@@ -1122,7 +1179,7 @@ const FAQ_I18N={
  te:[
   ['గీతోపదేశ్ అంటే ఏమిటి?','గీతోపదేశ్ ఒక ఉచిత, స్వర-ఆధారిత మార్గదర్శి; ఇక్కడ మీరు కృష్ణుడికి మీ సమస్య చెప్పి భగవద్గీత నుండి సమాధానం పొందుతారు. ఆయన ముందు వింటాడు, ఒక ప్రశ్న అడగవచ్చు, ఆపై ఒక శ్లోకాన్ని, ఆచరణాత్మక మార్గదర్శనాన్ని ఇస్తాడు; ఆంగ్లం, హిందీ లేదా తెలుగులో.'],
   ['సమాధానం ఇచ్చే కృష్ణుడు నిజమేనా?','సమాధానాలను కృష్ణుడి స్వరంలో మాట్లాడే, భగవద్గీతపై ఆధారపడిన ఒక AI తయారుచేస్తుంది. చూపించే సంస్కృత శ్లోకాలు, లిప్యంతరీకరణలు, అర్థాలు గీత నుండే. ఇది ఆలోచనకు ఉపయోగపడే మార్గదర్శి మాత్రమే; గురువు, వైద్యుడు లేదా చికిత్సకుడికి ప్రత్యామ్నాయం కాదు.'],
-  ['గీతోపదేశ్ ఉచితమేనా, గోప్యంగా ఉంటుందా?','అవును, ఇది ఉచితం, సైన్-అప్ అవసరం లేదు. మీ సంభాషణ చరిత్ర మీ బ్రౌజర్‌లో మాత్రమే ఉంటుంది; చరిత్ర విభాగం నుండి ఎప్పుడైనా తొలగించవచ్చు. సమాధానం ఇవ్వడానికి మీ మాటలు Amazon Bedrock కు, కృష్ణుడు మాట్లాడే ప్రతి వాక్యం Microsoft స్పీచ్ సేవకు పంపబడతాయి. గీతోపదేశ్ వాటిని నిల్వ చేయదు. సందర్శకుల లెక్కింపు మీ బ్రౌజర్‌లో ఉంచిన అజ్ఞాత యాదృచ్ఛిక ID మాత్రమే వాడుతుంది.'],
+  ['గీతోపదేశ్ ఉచితమేనా, గోప్యంగా ఉంటుందా?','అవును, ఇది ఉచితం, సైన్-అప్ అవసరం లేదు. మీ సంభాషణ చరిత్ర మీ బ్రౌజర్‌లో మాత్రమే ఉంటుంది; చరిత్ర విభాగం నుండి ఎప్పుడైనా తొలగించవచ్చు. సమాధానం ఇవ్వడానికి మీ మాటలు Amazon Bedrock కు, కృష్ణుడు మాట్లాడే ప్రతి వాక్యం ఒక క్లౌడ్ స్పీచ్ సేవకు (Amazon Polly వంటిది) పంపబడతాయి. గీతోపదేశ్ వాటిని నిల్వ చేయదు. సందర్శకుల లెక్కింపు మీ బ్రౌజర్‌లో ఉంచిన అజ్ఞాత యాదృచ్ఛిక ID మాత్రమే వాడుతుంది.'],
   ['నాకు శ్లోకాన్ని కృష్ణుడు ఎలా ఎంచుకుంటాడు?','మీ మాటల అర్థం, అంశం (భయం, కోపం, శోకం, కర్తవ్యం, చంచల మనస్సు వంటివి) ఆధారంగా భగవద్గీతలోని మొత్తం 701 శ్లోకాలతో పోల్చబడతాయి. ఉత్తమ సరిపోలికలు కృష్ణుడికి ఇవ్వబడతాయి; ఆయన మీ పరిస్థితికి సరిపోయేదాన్ని ఎంచుకుంటాడు.'],
   ['ఫలితం గురించిన ఆందోళనపై భగవద్గీత ఏం చెబుతుంది?','2వ అధ్యాయం, 47వ శ్లోకం: మీకు కర్మపైనే అధికారం ఉంది, దాని ఫలంపై కాదు. ఎదుట ఉన్న పనికి పూర్తి కృషి ఇవ్వండి, ఫలితంపై ఆసక్తిని వదలండి. ఇదే నిష్కామ కర్మ సారం.'],
   ['కోపం గురించి భగవద్గీత ఏం చెబుతుంది?','2వ అధ్యాయం, 62, 63 శ్లోకాలు: విషయాలను చింతించడం వల్ల ఆసక్తి, కోరిక, కోపం, మోహం, స్మృతి భ్రంశం, వివేక నాశనం కలుగుతాయి. మనస్సు స్థిరత్వం, ఇంద్రియ నిగ్రహం దీనికి పరిష్కారం.'],
@@ -1176,7 +1233,7 @@ function applyI18n(){
  const sv=document.querySelector('.navr a[href="#saved"]');if(sv)sv.innerHTML=`${tx('Saved')} <span id="savedCount">${saved.size}</span>`;
  // footer privacy line keeps its portfolio link
  const fp=document.querySelector('#ftPriv');
- if(fp){if(fp.dataset.en===undefined)fp.dataset.en='1';fp.innerHTML=esc(tx('Your words are sent to Amazon Bedrock to write Krishna’s reply, and each sentence he speaks is sent to Microsoft’s speech service. Gitopadesh does not store them; your conversation history stays only in your browser.'))+' · <a href="/support">'+esc(tx('Support'))+'</a> · <a href="mailto:hello@jmadhan.me">hello@jmadhan.me</a> · <a href="https://jmadhan.me" rel="noopener author" target="_blank">jmadhan.me</a>'}
+ if(fp){if(fp.dataset.en===undefined)fp.dataset.en='1';fp.innerHTML=esc(tx('Your words are sent to Amazon Bedrock to write Krishna’s reply, and each sentence he speaks may be sent to a cloud speech service (such as Amazon Polly). Gitopadesh does not store them; your conversation history stays only in your browser.'))+' · <a href="/support">'+esc(tx('Support'))+'</a> · <a href="mailto:hello@jmadhan.me">hello@jmadhan.me</a> · <a href="https://jmadhan.me" rel="noopener author" target="_blank">jmadhan.me</a>'}
  // about button text and link stay; FAQ
  const faq=$('#faq');if(faq){let box=faq.querySelector('.faq-box');
   if(!box){box=document.createElement('div');box.className='faq-box';faq.appendChild(box)}

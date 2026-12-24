@@ -25,7 +25,7 @@ function openHistory(){
    :'<div class="empty">'+tx('No conversations yet. Speak to Krishna and they will appear here.')+'</div>');
  $('#modal').classList.add('show');$('#xBtn').onclick=closeM;
  $$('.hitem').forEach(b=>b.onclick=()=>openHistItem(+b.dataset.i));
- const c=$('#hClear');if(c)c.onclick=()=>{if(c.dataset.sure){hist=[];store.set(HK,hist);updHist();openHistory();toast('History cleared')}else{c.dataset.sure=1;c.textContent=tx('Tap again to confirm')}};
+ const c=$('#hClear');if(c)c.onclick=()=>{if(c.dataset.sure){hist=[];store.set(HK,hist);store.set('gp_step',null);renderCheckin();updHist();openHistory();toast('History cleared')}else{c.dataset.sure=1;c.textContent=tx('Tap again to confirm')}};
 }
 function openHistItem(i){const e=hist[i];if(!e)return;
  $('#box').innerHTML=`<button class="x" id="xBtn" aria-label="Close">×</button><button class="pill" id="hBack" type="button">${tx('← All conversations')}</button><div class="me"><small>${tx('You')}</small><span>${esc(e.q)}</span></div>${leafHTML(e)}<div class="actions">${e.vid?`<button class="pill" id="hCard" type="button">${tx('🖼 Shloka card')}</button>`:''}<button class="pill" id="hCopy" type="button">${tx('⧉ Copy')}</button><button class="pill" id="hDel" type="button">${tx('Delete')}</button></div>`;
@@ -38,7 +38,7 @@ $('#histBtn').onclick=openHistory;updHist();
 T.en.greet='O seeker, you have come to the field. Speak: tell me what weighs upon your heart.';
 T.hi.greet='हे साधक, तुम रणभूमि में आए हो। बोलो, तुम्हारे हृदय पर क्या बोझ है?';
 T.te.greet='ఓ సాధకా, నీవు యుద్ధభూమికి వచ్చావు. చెప్పు, నీ హృదయంపై ఏ భారం ఉంది?';
-$('#newConvo').onclick=()=>{history=[];ss.set('ctx',[]);$('#thread').innerHTML='';$('#chariot').classList.remove('show');setStage(1);lastSub='';setSubtitle(T[lang].greet);toast('A new conversation begins');window.scrollTo({top:0,behavior:'smooth'})};
+$('#newConvo').onclick=()=>{ss.set('crisis',0);history=[];ss.set('ctx',[]);$('#thread').innerHTML='';$('#chariot').classList.remove('show');setStage(1);lastSub='';setSubtitle(T[lang].greet);toast('A new conversation begins');window.scrollTo({top:0,behavior:'smooth'})};
 $$('#langs [data-l]').forEach(b=>b.addEventListener('click',()=>{lastSub='';if(!history.length)setSubtitle(T[b.dataset.l].greet)}));
 
 /* ================= Hero quote (real verses from the dataset) ================= */

@@ -97,7 +97,15 @@ te:{h:{SEE:'నేను నిన్ను చూస్తున్నాను
  talk:'నేను వింటున్నాను, ప్రియా. తదుపరి సరైన పని చెయ్యి, మిగిలినది నాకు వదిలెయ్యి. సూర్యాస్తమయం లోపల నీవు వేయగల ఒక చిన్న అడుగు ఏది?',
  expl:v=>`ఇది నీ కోసం నా వాక్యం — “${v.translation.trim()}” దీన్ని నియమంగా కాక, ఈ రోజు నీ పరిస్థితికి వెలుగుగా భావించు.`}
 };
+const crisisParsed=()=>({mode:'TALK',id:null,crisis:true,sec:{SAY:CRISIS_TEXT[lang]||CRISIS_TEXT.en},done:true});
+/* helpline card: stays under every later reply of the same visit */
+function helpCard(){
+ const d=document.createElement('div');d.className='help';d.setAttribute('role','alert');
+ d.innerHTML='<b>'+esc(tx('You deserve help from a person, right now'))+'</b><div class="actions"><a class="go" href="tel:14416">📞 Tele-MANAS 14416</a><a class="pill" href="tel:18008914416">1-800-891-4416</a><a class="pill" href="tel:112">'+esc(tx('Emergency'))+' 112</a><a class="pill" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">'+esc(tx('Outside India'))+'</a></div>';
+ return d;
+}
 function offlineParsed(text,cands,mood,isFirst){
+ if(ss.get('crisis',0))return crisisParsed();
  const L=T[lang];
  if(!isFirst)return{mode:'TALK',id:null,sec:{SAY:L.talk},done:true};
  const m=L.mood[mood],o=L.open[Math.floor(Math.random()*3)];
@@ -109,6 +117,7 @@ const ORDER={ASK:['SEE','ASK'],TEACH:['SEE','FIELD','VERSE','PATH','SELF'],TALK:
 function parseStream(buf){
  const out={mode:null,id:null,sec:{},done:false};
  let m=buf.match(/MODE:\s*(ASK|TEACH|TALK)/);if(m)out.mode=m[1];
+ out.crisis=/^[ \t]*CRISIS:[ \t]*yes/im.test(buf);
  m=buf.match(/VERSE_ID:\s*(\d+\.\d+)/);if(m)out.id=m[1];
  const re=/^[ \t]*##\s*(SEE|FIELD|VERSE|PATH|SELF|ASK|SAY|BHAVAM|WORDS|MEANING|STORY|TODAY|REMEMBER)[ \t]*$/gm,marks=[];let r;
  while((r=re.exec(buf)))marks.push({n:r[1],s:r.index,e:r.index+r[0].length});
@@ -136,6 +145,8 @@ function renderKrishna(el,p,candIds,streaming){
  });
  if(lastShown&&streaming)lastShown.querySelector('p').classList.add('caret');
  {const lk=[...order].reverse().find(k=>p.sec[k]);if(lk&&!speakOn)setSubtitle(lastSentence(p.sec[lk]))}
+ if(p.crisis)ss.set('crisis',1);
+ if(ss.get('crisis',0)&&!el.querySelector('.help'))el.appendChild(helpCard());
  if(!streaming&&!el.dataset.fin){el.dataset.fin=1;
   const verse=p.mode==='TEACH'?byId[vid]:null,text=order.map(k=>p.sec[k]).filter(Boolean).join('\n\n');
   const a=document.createElement('div');a.className='actions';
@@ -160,6 +171,14 @@ async function ask(text){
  try{await askInner(text)}catch(e){console.error('ask failed',e);toast('Something went wrong. Please try again.')}
  finally{clearTimeout(wd);busy=false;$('#goBtn').disabled=false;if(!(window.speechSynthesis&&speechSynthesis.speaking)&&document.body.dataset.state==='thinking')setState('idle')}
 }
+/* no network, no AI, nothing saved to History: show the words and the helplines at once */
+function answerCrisis(text){
+ history.push({role:'user',text});
+ const el=newKrishna(),p=crisisParsed();renderKrishna(el,p,[],false);
+ history=history.slice(-12);ss.set('ctx',history);
+ if(speakOn)speak(p.sec.SAY);else setState('idle');
+ setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),60);
+}
 async function askInner(text){
  text=(text||'').trim();if(!text){toast('Speak or type what is on your heart 🙏');return}
  audioInit();if(busy)return;{const dl=detectLang(text);if(dl&&dl!==lang){setLang(dl);toast(dl==='hi'?'Krishna will answer in हिंदी':'Krishna will answer in తెలుగు')}}busy=true;$('#goBtn').disabled=true;stopSpeak();micWanted=false;if(rec){try{rec.stop()}catch{}}
@@ -168,6 +187,7 @@ async function askInner(text){
  $('#chariot').classList.add('show');$('#readMore').classList.remove('show');
  if(speakOn)$('#readMore').classList.add('show');else setTimeout(()=>me.scrollIntoView({behavior:'smooth',block:'start'}),60);
  $('#q').value='';autosize();
+ if(isCrisis(text)){answerCrisis(text);return}
  const isFirst=!history.some(h=>h.role==='assistant'&&/MODE: (TEACH)/.test(h.text));
  const allUser=history.filter(h=>h.role==='user').map(h=>h.text).concat(text).join(' ');
  const mood=classify(allUser),cands=retrieve(allUser,mood,4),candIds=cands.map(id);
