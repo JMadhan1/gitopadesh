@@ -1,0 +1,367 @@
+[
+ {
+  "slug": "exam-failure",
+  "page": "What the Bhagavad Gita says about failing an exam",
+  "ask": "I failed my exam and feel ashamed",
+  "title": {
+   "en": "After a failed exam",
+   "hi": "परीक्षा में असफलता के बाद",
+   "te": "పరీక్షలో ఓడినప్పుడు"
+  },
+  "intro": {
+   "en": "A result measures one day's work, not who you are. Seven days to stand up and begin again.",
+   "hi": "परिणाम एक दिन का माप है, आपका नहीं। फिर उठने के लिए सात दिन।",
+   "te": "ఫలితం ఒక రోజు పనికి కొలత, నీకు కాదు. మళ్లీ లేవడానికి ఏడు రోజులు."
+  },
+  "days": [
+   {
+    "v": "2.14",
+    "a": {
+     "en": "Name what you feel in one sentence. Let it be there without arguing with it.",
+     "hi": "जो महसूस हो रहा है उसे एक वाक्य में लिखिए। उससे बहस किए बिना रहने दीजिए।",
+     "te": "నీకు కలుగుతున్న భావాన్ని ఒక వాక్యంలో రాయి. వాదించకుండా అలాగే ఉండనివ్వు."
+    }
+   },
+   {
+    "v": "6.5",
+    "a": {
+     "en": "Do one small thing that lifts you: a walk, a bath, a call to a friend.",
+     "hi": "अपने को उठाने वाला एक छोटा काम कीजिए: टहलना, स्नान या किसी मित्र को फ़ोन।",
+     "te": "నిన్ను లేపే ఒక చిన్న పని చేయి: నడక, స్నానం లేదా స్నేహితునికి ఫోన్."
+    }
+   },
+   {
+    "v": "2.47",
+    "a": {
+     "en": "Write what was in your control and what was not. Keep only the first list.",
+     "hi": "लिखिए क्या आपके हाथ में था और क्या नहीं। केवल पहली सूची रखिए।",
+     "te": "నీ చేతిలో ఉన్నది, లేనిది రాయి. మొదటి జాబితాను మాత్రమే ఉంచు."
+    }
+   },
+   {
+    "v": "3.8",
+    "a": {
+     "en": "Study one topic for 25 minutes. Only one.",
+     "hi": "एक विषय 25 मिनट पढ़िए। केवल एक।",
+     "te": "ఒక అంశాన్ని 25 నిమిషాలు చదువు. ఒక్కటే."
+    }
+   },
+   {
+    "v": "6.35",
+    "a": {
+     "en": "Fix one time to study each day this week, and keep it today.",
+     "hi": "इस सप्ताह रोज़ पढ़ने का एक समय तय कीजिए और आज उसे निभाइए।",
+     "te": "ఈ వారం రోజూ చదవడానికి ఒక సమయం నిర్ణయించి, ఈ రోజు పాటించు."
+    }
+   },
+   {
+    "v": "2.48",
+    "a": {
+     "en": "Attempt one practice question without checking your score first.",
+     "hi": "अंक देखने की चिंता किए बिना एक अभ्यास प्रश्न हल कीजिए।",
+     "te": "మార్కుల గురించి ఆలోచించకుండా ఒక అభ్యాస ప్రశ్న చేయి."
+    }
+   },
+   {
+    "v": "2.38",
+    "a": {
+     "en": "Tell one person you trust what your next step is.",
+     "hi": "किसी भरोसेमंद व्यक्ति को अपना अगला कदम बताइए।",
+     "te": "నమ్మకమైన ఒకరికి నీ తదుపరి అడుగు చెప్పు."
+    }
+   }
+  ]
+ },
+ {
+  "slug": "heartbreak",
+  "page": "Bhagavad Gita for heartbreak and letting go",
+  "ask": "My heart is broken and I cannot move on",
+  "title": {
+   "en": "Healing a broken heart",
+   "hi": "टूटे मन को सँभालना",
+   "te": "విరిగిన మనసును నయం చేయడం"
+  },
+  "intro": {
+   "en": "Letting go is not forgetting. Seven gentle days with what hurts.",
+   "hi": "छोड़ देना भूल जाना नहीं है। दर्द के साथ सात कोमल दिन।",
+   "te": "వదిలేయడం మరచిపోవడం కాదు. బాధతో ఏడు సున్నితమైన రోజులు."
+  },
+  "days": [
+   {
+    "v": "2.14",
+    "a": {
+     "en": "When the ache comes, take five slow breaths and watch it rise and pass.",
+     "hi": "टीस उठे तो पाँच धीमी साँसें लीजिए और उसे आते-जाते देखिए।",
+     "te": "బాధ వచ్చినప్పుడు ఐదు నెమ్మది శ్వాసలు తీసుకుని, అది వచ్చి పోవడం గమనించు."
+    }
+   },
+   {
+    "v": "6.5",
+    "a": {
+     "en": "Eat a proper meal and sleep on time. Treat yourself as a friend would.",
+     "hi": "ठीक से भोजन कीजिए और समय पर सोइए। अपने साथ मित्र जैसा व्यवहार कीजिए।",
+     "te": "సరిగా భోజనం చేసి సమయానికి నిద్రపో. నీతో నీవు స్నేహితునిలా ఉండు."
+    }
+   },
+   {
+    "v": "6.26",
+    "a": {
+     "en": "Each time your mind goes back, bring it gently to what is in your hands.",
+     "hi": "मन पीछे लौटे तो उसे धीरे से हाथ के काम पर ले आइए।",
+     "te": "మనసు వెనక్కి వెళ్లినప్పుడల్లా, మెల్లగా చేతిలోని పనిపైకి తీసుకురా."
+    }
+   },
+   {
+    "v": "2.70",
+    "a": {
+     "en": "Do not check their profile today.",
+     "hi": "आज उनकी प्रोफ़ाइल मत देखिए।",
+     "te": "ఈ రోజు వారి ప్రొఫైల్ చూడకు."
+    }
+   },
+   {
+    "v": "12.13",
+    "a": {
+     "en": "Write one thing you wish to forgive, in them or in yourself. You need not send it.",
+     "hi": "लिखिए कि आप किस बात को क्षमा करना चाहते हैं, उनकी या अपनी। भेजना ज़रूरी नहीं।",
+     "te": "వారిలో లేదా నీలో క్షమించాలనుకునే ఒక విషయం రాయి. పంపనక్కరలేదు."
+    }
+   },
+   {
+    "v": "9.29",
+    "a": {
+     "en": "Sit quietly for five minutes and remember you are loved as you are.",
+     "hi": "पाँच मिनट शांत बैठिए और याद रखिए कि आप जैसे हैं वैसे ही प्रिय हैं।",
+     "te": "ఐదు నిమిషాలు నిశ్శబ్దంగా కూర్చో. నీవు ఉన్నట్టుగానే ప్రియమైనవని గుర్తుంచుకో."
+    }
+   },
+   {
+    "v": "18.66",
+    "a": {
+     "en": "Spend an hour with people who are glad to see you.",
+     "hi": "एक घंटा उन लोगों के साथ बिताइए जो आपको देखकर प्रसन्न होते हैं।",
+     "te": "నిన్ను చూసి సంతోషించే వారితో ఒక గంట గడుపు."
+    }
+   }
+  ]
+ },
+ {
+  "slug": "comparison",
+  "page": "Bhagavad Gita on comparing yourself with others",
+  "ask": "I keep comparing myself with others and feel behind",
+  "title": {
+   "en": "Stop comparing yourself",
+   "hi": "तुलना से मुक्ति",
+   "te": "పోలిక నుండి విముక్తి"
+  },
+  "intro": {
+   "en": "Your road is not late. Seven days to return to your own path.",
+   "hi": "आपकी राह पीछे नहीं है। अपने मार्ग पर लौटने के सात दिन।",
+   "te": "నీ దారి ఆలస్యం కాలేదు. నీ మార్గానికి తిరిగి రావడానికి ఏడు రోజులు."
+  },
+  "days": [
+   {
+    "v": "3.35",
+    "a": {
+     "en": "Write one thing that is yours to do, whoever else is doing what.",
+     "hi": "लिखिए एक काम जो आपका है, चाहे कोई और कुछ भी करे।",
+     "te": "ఎవరు ఏమి చేసినా, నీవు చేయవలసిన ఒక పని రాయి."
+    }
+   },
+   {
+    "v": "18.47",
+    "a": {
+     "en": "Do that one thing badly if you must, but do it.",
+     "hi": "वह काम अधूरे ढंग से ही सही, पर कीजिए।",
+     "te": "ఆ పని సంపూర్ణంగా రాకపోయినా సరే, చేయి."
+    }
+   },
+   {
+    "v": "6.5",
+    "a": {
+     "en": "Compare today's you only with last month's you. Note one gain.",
+     "hi": "आज के अपने आप की तुलना केवल पिछले महीने वाले आप से कीजिए। एक प्रगति लिखिए।",
+     "te": "ఈ రోజు నిన్ను గత నెల నీతో మాత్రమే పోల్చు. ఒక ఎదుగుదల రాయి."
+    }
+   },
+   {
+    "v": "2.47",
+    "a": {
+     "en": "Spend 30 minutes on work nobody will see.",
+     "hi": "30 मिनट ऐसा काम कीजिए जिसे कोई नहीं देखेगा।",
+     "te": "ఎవరూ చూడని పనికి 30 నిమిషాలు ఇవ్వు."
+    }
+   },
+   {
+    "v": "12.15",
+    "a": {
+     "en": "Stay off social media until noon.",
+     "hi": "दोपहर तक सोशल मीडिया से दूर रहिए।",
+     "te": "మధ్యాహ్నం వరకు సోషల్ మీడియాకు దూరంగా ఉండు."
+    }
+   },
+   {
+    "v": "12.18",
+    "a": {
+     "en": "Praise someone sincerely for something you wish you had.",
+     "hi": "जिस गुण की आप इच्छा करते हैं, उसके लिए किसी की सच्ची प्रशंसा कीजिए।",
+     "te": "నీకు కావాలనుకునే గుణం ఉన్నవారిని మనస్ఫూర్తిగా ప్రశంసించు."
+    }
+   },
+   {
+    "v": "4.38",
+    "a": {
+     "en": "Learn one new thing today for its own joy.",
+     "hi": "आज केवल आनंद के लिए कोई एक नई बात सीखिए।",
+     "te": "ఈ రోజు ఆనందం కోసమే ఒక కొత్త విషయం నేర్చుకో."
+    }
+   }
+  ]
+ },
+ {
+  "slug": "anger",
+  "page": "Bhagavad Gita on controlling anger",
+  "ask": "I am very angry and I cannot control it",
+  "title": {
+   "en": "Cooling anger",
+   "hi": "क्रोध को शांत करना",
+   "te": "కోపాన్ని చల్లార్చడం"
+  },
+  "intro": {
+   "en": "Anger begins long before the shout. Seven days to catch it early.",
+   "hi": "क्रोध चिल्लाने से बहुत पहले शुरू होता है। उसे जल्दी पहचानने के सात दिन।",
+   "te": "అరవడానికి చాలా ముందే కోపం మొదలవుతుంది. దాన్ని ముందే పట్టుకోవడానికి ఏడు రోజులు."
+  },
+  "days": [
+   {
+    "v": "2.62",
+    "a": {
+     "en": "Notice what you kept replaying before you got angry.",
+     "hi": "देखिए कि क्रोध से पहले आप मन में क्या दोहरा रहे थे।",
+     "te": "కోపం రాకముందు మనసులో ఏది తిప్పుతున్నావో గమనించు."
+    }
+   },
+   {
+    "v": "2.63",
+    "a": {
+     "en": "Before replying to anything that stings, count ten breaths.",
+     "hi": "चुभने वाली बात का उत्तर देने से पहले दस साँसें गिनिए।",
+     "te": "నొప్పించే మాటకు బదులిచ్చే ముందు పది శ్వాసలు లెక్కించు."
+    }
+   },
+   {
+    "v": "16.21",
+    "a": {
+     "en": "Write the angry message, then do not send it.",
+     "hi": "क्रोध भरा संदेश लिखिए, पर भेजिए मत।",
+     "te": "కోపంతో సందేశం రాయి, కానీ పంపకు."
+    }
+   },
+   {
+    "v": "17.15",
+    "a": {
+     "en": "Say one hard truth in words that do not wound.",
+     "hi": "एक कठिन सच ऐसे शब्दों में कहिए जो घायल न करें।",
+     "te": "ఒక కఠిన సత్యాన్ని గాయపరచని మాటల్లో చెప్పు."
+    }
+   },
+   {
+    "v": "2.56",
+    "a": {
+     "en": "Find where anger sits in your body and relax that place.",
+     "hi": "देखिए क्रोध शरीर में कहाँ बैठता है और उस जगह को ढीला छोड़िए।",
+     "te": "కోపం శరీరంలో ఎక్కడ ఉందో గుర్తించి, ఆ చోటును సడలించు."
+    }
+   },
+   {
+    "v": "12.13",
+    "a": {
+     "en": "Think of one kind thing about the person who angered you.",
+     "hi": "जिस पर क्रोध आया, उसकी एक अच्छी बात सोचिए।",
+     "te": "నీకు కోపం తెప్పించిన వారిలో ఒక మంచి విషయం తలచుకో."
+    }
+   },
+   {
+    "v": "2.64",
+    "a": {
+     "en": "Choose one boundary and state it calmly.",
+     "hi": "एक सीमा तय कीजिए और शांति से कह दीजिए।",
+     "te": "ఒక హద్దు నిర్ణయించి ప్రశాంతంగా చెప్పు."
+    }
+   }
+  ]
+ },
+ {
+  "slug": "career-confusion",
+  "page": "Bhagavad Gita for career confusion and hard decisions",
+  "ask": "I do not know which career path to choose",
+  "title": {
+   "en": "Finding your direction",
+   "hi": "अपनी दिशा पाना",
+   "te": "నీ దిశ కనుగొనడం"
+  },
+  "intro": {
+   "en": "Clarity comes by walking. Seven days from fog to a first step.",
+   "hi": "स्पष्टता चलने से आती है। धुंध से पहले कदम तक सात दिन।",
+   "te": "స్పష్టత నడిస్తేనే వస్తుంది. పొగమంచు నుండి మొదటి అడుగు వరకు ఏడు రోజులు."
+  },
+  "days": [
+   {
+    "v": "2.7",
+    "a": {
+     "en": "Write the question you are really stuck on, in one line.",
+     "hi": "जिस प्रश्न पर आप सचमुच अटके हैं, उसे एक पंक्ति में लिखिए।",
+     "te": "నీవు నిజంగా ఆగిపోయిన ప్రశ్నను ఒక్క వాక్యంలో రాయి."
+    }
+   },
+   {
+    "v": "3.35",
+    "a": {
+     "en": "List what you do well without being pushed.",
+     "hi": "वे काम लिखिए जो आप बिना किसी के कहे अच्छे से करते हैं।",
+     "te": "ఎవరూ తోయకుండానే నీవు బాగా చేసే పనులు రాయి."
+    }
+   },
+   {
+    "v": "18.48",
+    "a": {
+     "en": "Every path has a flaw. Write the flaw you can live with in each choice.",
+     "hi": "हर राह में कमी है। हर विकल्प की वह कमी लिखिए जिसे आप स्वीकार सकें।",
+     "te": "ప్రతి దారిలో లోపం ఉంటుంది. ప్రతి ఎంపికలో నీవు భరించగల లోపం రాయి."
+    }
+   },
+   {
+    "v": "2.41",
+    "a": {
+     "en": "Pick one option to test this week. Just one.",
+     "hi": "इस सप्ताह आज़माने के लिए एक विकल्प चुनिए। केवल एक।",
+     "te": "ఈ వారం పరీక్షించడానికి ఒక ఎంపిక తీసుకో. ఒక్కటే."
+    }
+   },
+   {
+    "v": "3.8",
+    "a": {
+     "en": "Do one real task from that path for an hour.",
+     "hi": "उस राह का एक वास्तविक काम एक घंटा कीजिए।",
+     "te": "ఆ దారికి చెందిన ఒక నిజమైన పని గంటసేపు చేయి."
+    }
+   },
+   {
+    "v": "2.50",
+    "a": {
+     "en": "Ask someone already doing that work one honest question.",
+     "hi": "उस काम में लगे किसी व्यक्ति से एक सच्चा प्रश्न पूछिए।",
+     "te": "ఆ పని చేస్తున్న ఒకరిని ఒక నిజాయితీ ప్రశ్న అడుగు."
+    }
+   },
+   {
+    "v": "18.63",
+    "a": {
+     "en": "Reflect, then decide your next month. You are free to choose.",
+     "hi": "विचार कीजिए, फिर अगले महीने का निर्णय लीजिए। चुनाव आपका है।",
+     "te": "ఆలోచించి, వచ్చే నెల గురించి నిర్ణయించు. ఎంచుకునే స్వేచ్ఛ నీది."
+    }
+   }
+  ]
+ }
+]

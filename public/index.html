@@ -10,6 +10,7 @@
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="https://gitopadesh.jmadhan.me/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gitopadesh">
@@ -113,6 +114,12 @@ body[data-stage="1"] .journey li:nth-child(-n+1),body[data-stage="2"] .journey l
 .step p{margin:0;font:400 20px/1.62 var(--serif);white-space:pre-wrap}
 .step.ask p{font-style:italic;font-size:22px}
 .help{margin:4px 0 16px;padding:14px 16px;border:2px solid var(--leaf-red);border-radius:14px;background:#fff8e6;text-align:center}.help b{display:block;margin-bottom:10px}.help .actions{justify-content:center;margin:0}.help a{text-decoration:none}
+.checkin{background:var(--glass);border:1px solid var(--gold);border-radius:20px;padding:14px 16px;text-align:center}.checkin small{color:var(--mute)}.checkin p{margin:6px 0;font:400 17px/1.5 var(--serif)}.checkin .row{margin-top:8px}
+.kr .ai{margin:0 0 12px;text-align:center;font:500 11.5px var(--sans);letter-spacing:.04em;color:var(--leaf-mute)}
+.pc{display:grid;gap:6px;justify-items:start;text-align:left;color:var(--ink);font:inherit}.pc .pt{font:400 22px var(--display);color:var(--gold)}
+.act{font:600 17px/1.55 var(--sans);border-left:3px solid var(--gold);padding-left:14px}
+.blank{color:transparent!important;border-bottom:2px solid var(--gold);cursor:pointer;user-select:none}.cardprev.story{max-width:300px;display:block;margin:12px auto}
+#remind input{background:var(--glass);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font:500 13px var(--sans)}#remind .wm{margin:0}
 .caret::after{content:"▍";color:var(--leaf-red);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .cite{display:inline-block;font:600 12px var(--sans);letter-spacing:.08em;color:var(--leaf-red);border:1px solid rgba(168,46,26,.45);padding:2px 12px;border-radius:99px;margin-bottom:8px}
@@ -241,6 +248,7 @@ footer a{color:var(--gold)}
   <button class="pill" id="fluteBtn" type="button">🪈 Flute: on</button>
   <button class="pill" id="convoBtn" type="button">🎧 Conversation: off</button>
   <button class="pill" id="histBtn" type="button">History <span id="histCount">0</span></button>
+  <a class="pill" href="#paths" id="navPaths">7-day paths</a>
   <a class="pill" href="#explore">Library</a>
   <a class="pill" href="#saved">Saved <span id="savedCount">0</span></a>
   <a class="pill" href="/support">♡ Support</a>
@@ -261,6 +269,7 @@ footer a{color:var(--gold)}
  </div>
  <div class="hero-bottom">
   <div class="subtitle" id="subtitle" aria-live="polite"><q>O seeker, you have come to the field. Speak: tell me what weighs upon your heart.</q></div>
+  <div class="checkin" id="checkin" hidden></div>
   <div class="composer">
    <label class="sr" for="q">Tell Krishna what troubles you</label>
    <textarea id="q" rows="1" maxlength="1500" placeholder="Tap the mic and speak to Krishna, or write here…"></textarea>
@@ -291,8 +300,16 @@ footer a{color:var(--gold)}
     <div class="actions" id="dailyLangs"></div>
     <div class="actions"><button class="go" id="dailyDl" type="button">⬇ Download card</button><button class="pill" id="dailyOpen" type="button">Open card</button></div>
     <div class="actions" id="dailyShare"></div>
+    <div id="remind"></div>
    </div>
   </div>
+ </section>
+
+ <section class="s wrap" id="paths">
+  <h2>7-day paths</h2><p class="lede">One verse and one small action a day. Miss a day and nothing resets.</p>
+  <div class="vgrid" id="pathGrid"></div>
+  <p class="try" id="topicsH" style="margin-top:22px">Read by life situation (in English)</p>
+  <ul class="chlinks topics"><li><a href="/gita-for/exam-failure">What the Bhagavad Gita says about failing an exam</a></li><li><a href="/gita-for/heartbreak">Bhagavad Gita for heartbreak and letting go</a></li><li><a href="/gita-for/comparison">Bhagavad Gita on comparing yourself with others</a></li><li><a href="/gita-for/anger">Bhagavad Gita on controlling anger</a></li><li><a href="/gita-for/career-confusion">Bhagavad Gita for career confusion and hard decisions</a></li></ul>
  </section>
 
  <section class="s wrap" id="today">
@@ -363,6 +380,7 @@ footer a{color:var(--gold)}
  <p class="statsnote" id="musicCredit" hidden></p>
  <div class="stats" id="stats" hidden><span id="stTotal"></span><span id="stLive"></span></div>
  <p class="statsnote" id="stNote" hidden></p>
+ <p class="statsnote" id="evNote"></p>
  <p id="ftDisc">Gitopadesh offers reflections drawn from the Bhagavad Gītā. It is not medical, legal or mental-health advice. If you are in crisis, contact a local helpline or someone you trust now.</p>
  <p id="ftPriv">Your words are sent to Amazon Bedrock to write Krishna’s reply, and each sentence he speaks may be sent to a cloud speech service (such as Amazon Polly). Gitopadesh does not store them; your conversation history stays only in your browser. · <a href="/support">Support</a> · <a href="mailto:hello@jmadhan.me">hello@jmadhan.me</a> · <a href="https://jmadhan.me" rel="noopener author" target="_blank">jmadhan.me</a></p>
 </footer>

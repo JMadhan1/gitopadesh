@@ -7,6 +7,7 @@ import json
 import os
 import re
 from datetime import date
+from urllib.parse import quote
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -145,8 +146,12 @@ w("verses.json", json.dumps(verses, ensure_ascii=False, separators=(",", ":")))
 os.makedirs("lib", exist_ok=True)
 json.dump({f"{v['chapter']}.{v['verse']}": {"m": v["translation"].strip(), "s": clean_skt(v), "t": v["transliteration"], "w": v["word_meanings"]} for v in verses},
           open("lib/verse-index.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
-app = re.sub(r"(?m)^export ", "", open("lib/crisis.js", encoding="utf8").read()) + open("src/i18n0.js", encoding="utf8").read() + "\n" + open("src/app.js", encoding="utf8").read() + open("src/app2.js", encoding="utf8").read() + open("src/app3.js", encoding="utf8").read() + open("src/speaker.js", encoding="utf8").read() + open("src/voicein.js", encoding="utf8").read() + open("src/voicestyle.js", encoding="utf8").read() + open("src/teach.js", encoding="utf8").read() + open("src/cards.js", encoding="utf8").read() + open("src/visitors.js", encoding="utf8").read() + open("src/i18n.js", encoding="utf8").read()
+app = re.sub(r"(?m)^export ", "", open("lib/crisis.js", encoding="utf8").read()) + open("src/i18n0.js", encoding="utf8").read() + "\n" + open("src/app.js", encoding="utf8").read() + open("src/app2.js", encoding="utf8").read() + open("src/app3.js", encoding="utf8").read() + open("src/speaker.js", encoding="utf8").read() + open("src/voicein.js", encoding="utf8").read() + open("src/voicestyle.js", encoding="utf8").read() + open("src/teach.js", encoding="utf8").read() + open("src/cards.js", encoding="utf8").read() + open("src/visitors.js", encoding="utf8").read() + open("src/features.js", encoding="utf8").read() + open("src/i18n.js", encoding="utf8").read()
 w("app.js", "(async()=>{const VERSES=await (await fetch('/verses.json')).json();\n" + app + "\n})();")
+
+# ---- 7-day paths and one page per life situation (same data) -------------------
+PATHS = json.load(open("data/paths.json", encoding="utf8"))
+w("paths.json", json.dumps(PATHS, ensure_ascii=False, separators=(",", ":")))
 
 # ---- home page ----------------------------------------------------------------
 faq_html = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in FAQ)
@@ -169,7 +174,7 @@ graph = [
 ]
 jsonld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>"
 tpl = open("src/template.html", encoding="utf8").read()
-page = tpl.replace("{{SITE}}", SITE).replace("<!--JSONLD-->", jsonld).replace("<!--FAQ-->", faq_html).replace("<!--CHAPTERS-->", ch_html)
+page = tpl.replace("{{SITE}}", SITE).replace("<!--JSONLD-->", jsonld).replace("<!--FAQ-->", faq_html).replace("<!--CHAPTERS-->", ch_html).replace("<!--TOPICS-->", "".join(f'<li><a href="/gita-for/{p["slug"]}">{esc(p["page"])}</a></li>' for p in PATHS))
 w("index.html", page)
 
 # ---- verse + chapter pages -----------------------------------------------------
@@ -323,11 +328,28 @@ def support_page():
 
 w("support.html", support_page())
 
+def path_page(p):
+    by_ref = {f"{v['chapter']}.{v['verse']}": v for v in verses}
+    days = []
+    for n, d in enumerate(p["days"], 1):
+        v = by_ref[d["v"]]
+        days.append(f'<h2>Day {n}: <a href="/verse/{sl(v)}">Chapter {v["chapter"]}, verse {v["verse"]}</a></h2><div class="sk">{esc(clean_skt(v))}</div><p class="tr">{esc(v["translation"])}</p><p><b>Today:</b> {esc(d["a"]["en"])}</p>')
+    others = "".join(f'<li><a href="/gita-for/{o["slug"]}">{esc(o["page"])}</a></li>' for o in PATHS if o is not p)
+    return (head(p["page"] + " | Gitopadesh", p["intro"]["en"] + " Seven Bhagavad Gita verses with one small action each.", f"/gita-for/{p['slug']}")
+            + f'<h1>{esc(p["page"])}</h1><p class="tr">{esc(p["intro"]["en"])}</p><a class="cta" href="/?ask={quote(p["ask"])}">Tell Krishna your own situation</a>'
+            + "".join(days)
+            + '<p class="wm">This is reflection, not medical or mental-health advice. If you are thinking of harming yourself, call Tele-MANAS on <a href="tel:14416">14416</a> (India) or 112 in an emergency.</p>'
+            + f'<h2>Other situations</h2><ul>{others}</ul></div></body></html>')
+
+
+for p in PATHS:
+    w(f"gita-for/{p['slug']}.html", path_page(p))
+
 # 404
 w("404.html", head("Page not found | Gitopadesh", "This page could not be found.", "/404").replace('<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">', '<meta name="robots" content="noindex">') + '<h1>This path is not on the field</h1><p>Return to the <a href="/">chariot</a> and speak to Krishna, or browse a <a href="/chapter/2">chapter</a>.</p></div></body></html>')
 
 # ---- crawl files ----------------------------------------------------------------
-urls = [("/", "1.0"), ("/support", "0.5")] + [(f"/chapter/{c}", "0.8") for c in sorted(by_ch)] + [(f"/verse/{sl(v)}", "0.6") for v in verses]
+urls = [("/", "1.0"), ("/support", "0.5")] + [(f"/gita-for/{p['slug']}", "0.8") for p in PATHS] + [(f"/chapter/{c}", "0.8") for c in sorted(by_ch)] + [(f"/verse/{sl(v)}", "0.6") for v in verses]
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   "".join(f"<url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n" for p, pr in urls) + "</urlset>\n")
 bots = ["GPTBot", "ChatGPT-User", "OAI-SearchBot", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Bingbot", "Googlebot"]
@@ -350,7 +372,7 @@ Created by Madhan (https://jmadhan.me). Suggestions: hello@jmadhan.me. Optional 
 - Every verse page lists chapter, verse number, Sanskrit, transliteration, translation and word meanings.
 - Conversation history is stored only in the user's own browser.
 """)
-w("manifest.webmanifest", json.dumps({"name": "Gitopadesh", "short_name": "Gitopadesh", "description": "Tell your problem. Let Krishna guide you.", "start_url": "/", "display": "standalone", "background_color": "#050a1c", "theme_color": "#050a1c", "icons": [{"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}))
+w("manifest.webmanifest", json.dumps({"name": "Gitopadesh", "short_name": "Gitopadesh", "description": "Tell your problem. Let Krishna guide you.", "start_url": "/", "display": "standalone", "background_color": "#050a1c", "theme_color": "#050a1c", "id": "/", "scope": "/", "icons": [{"src": f"/img/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any"} for n in (192, 512)] + [{"src": "/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}, {"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}))
 w("favicon.svg", """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0a1434"/><circle cx="32" cy="32" r="14" fill="#f4efe1"/><g stroke="#f2c26b" stroke-width="1.6" fill="none"><circle cx="32" cy="32" r="21"/>""" +
   "".join(f'<path d="M32 11v6" transform="rotate({i*20} 32 32)"/>' for i in range(18)) + "</g></svg>")
 
